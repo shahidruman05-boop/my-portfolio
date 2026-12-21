@@ -5,7 +5,7 @@ const st={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k
 const root=document.documentElement,page=document.body.dataset.page;
 /* theme + text size */
 const tb=$("#themeBtn");const dark=()=>{const t=root.getAttribute("data-theme");return t?t==="dark":matchMedia("(prefers-color-scheme: dark)").matches};
-const paint=()=>{tb.setAttribute("aria-pressed",dark());tb.textContent=dark()?"Light mode":"Dark mode"};
+const paint=()=>{tb.setAttribute("aria-pressed",dark());tb.textContent=dark()?"Light":"Dark"};
 const sv=st.get("theme");if(sv)root.setAttribute("data-theme",sv);paint();
 tb.onclick=()=>{const n=dark()?"light":"dark";root.setAttribute("data-theme",n);st.set("theme",n);paint()};
 let size=parseInt(st.get("size")||"1",10);if(![1,2,3].includes(size))size=1;
@@ -13,7 +13,7 @@ const ap=()=>{root.setAttribute("data-size",size);st.set("size",size);$("#sd").d
 $("#sd").onclick=()=>{if(size>1){size--;ap()}};$("#su").onclick=()=>{if(size<3){size++;ap()}};
 const mb=$("#menuBtn"),nav=$("#nav");mb.onclick=()=>{mb.setAttribute("aria-expanded",nav.classList.toggle("open"))};
 /* cards */
-const card=p=>{const i=PROJECTS.indexOf(p);return `<li class="card"><div class="frame t${i%5}"><img src="${esc(p.image)}" alt="${esc(p.imageAlt)}" loading="lazy"></div><div class="cbody"><p class="meta">${esc(p.date)} · ${esc(p.course)}</p><h3>${esc(p.title)}</h3><p>${esc(p.summary)}</p><ul class="tags" aria-label="Topics">${p.topics.map(t=>`<li>${esc(t)}</li>`).join("")}</ul><a class="btn" href="project.html?id=${esc(p.id)}">View project<span class="vh">: ${esc(p.title)}</span></a></div></li>`};
+const card=p=>{const i=PROJECTS.indexOf(p);return `<li class="card"><div class="frame t${i%5}"><span class="num"><span>${esc(p.topics[0])}</span><span>0${i+1} / 0${PROJECTS.length}</span></span><img src="${esc(p.image)}" alt="${esc(p.imageAlt)}" loading="lazy"></div><div class="cbody"><p class="meta">${esc(p.date)} · ${esc(p.course)}</p><h3>${esc(p.title)}</h3><p>${esc(p.summary)}</p><ul class="tags" aria-label="Topics">${p.topics.map(t=>`<li>${esc(t)}</li>`).join("")}</ul><a class="btn" href="project.html?id=${esc(p.id)}">View project<span class="vh">: ${esc(p.title)}</span></a></div></li>`};
 const ul=a=>`<ul class="pl">${a.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`;
 if(page==="home"){$("#featured").innerHTML=PROJECTS.slice(0,3).map(card).join("")}
 if(page==="projects"){let cur="All projects";const f=$("#filters"),g=$("#grid"),c=$("#count");
@@ -44,4 +44,5 @@ const form=$("#form");if(form){const S=$("#fstat"),F={name:{e:$("#name"),r:$("#n
   if(!CONFIG.email){S.textContent="This form can’t send yet because no email address has been set up. Please check back soon.";return}
   const nm=F.name.e.value.trim();location.href=`mailto:${CONFIG.email}?subject=${encodeURIComponent("Portfolio message from "+nm)}&body=${encodeURIComponent(F.message.e.value.trim()+"\n\nFrom: "+nm+" ("+F.email.e.value.trim()+")")}`;
   S.className="fstat ok";S.textContent="Your email app should open with the message ready. Press Send there to finish."}}
+$$("img[data-fallback]").forEach(im=>{const f=()=>{im.hidden=true};im.addEventListener("error",f);if(im.complete&&im.naturalWidth===0)f()});
 })();
